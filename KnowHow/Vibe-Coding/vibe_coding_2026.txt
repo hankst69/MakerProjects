@@ -1327,4 +1327,5 @@ Summary of the fix:
 -------------------------------
 
 
+please implement the testMongoseDownload similar to testMongooseDns testMongooseDownload shall downbload the zip file from "https://download1.bayernwolke.de/a/dgm/dgm1xyz/655_5487.zip"
 https://www.dwd.de/DE/leistungen/solarenergie/strahlungskarten_sum.html?nn=16102utm_source=Referral|utm_medium=TypeIn|page_title=Einstrahlungskarte|page_url=https%3A%2F%2Fwww.solarwatt.de%2Fratgeber%2Feinstrahlungskarte|utm_content=Deutscher+Wetterdienst|
