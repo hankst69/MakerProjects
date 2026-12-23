@@ -377,6 +377,8 @@ rem if exist "%_QT_BUILD_DIR%\qtbase\bin\qt-cmake.bat" echo CONFIGURE %_QT_BUILD
   echo. >>"%_QT_LOGFILE%"
   call "%QT_SOURCES_DIR%\configure.bat" -list-features >>"%_QT_LOGFILE%" 2>&1
   echo. >>"%_QT_LOGFILE%"
+  call "%QT_SOURCES_DIR%\configure.bat" -init-submodules >>"%_QT_LOGFILE%" 2>&1
+  echo. >>"%_QT_LOGFILE%"
   echo. "%QT_SOURCES_DIR%\configure.bat" -prefix "%_QT_BIN_DIR%" %_QT_BUILD_OPTIONS% >>"%_QT_LOGFILE%" 2>&1
   set _QT_CONFIGURE_RETRIES=0
   :qt_configure_do
