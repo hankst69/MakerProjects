@@ -4,7 +4,6 @@ call "%~dp0\maker_env.bat" %*
 set "MAKER_DIR_PROJECTS_HAM_RT950PRO=%MAKER_DIR_PROJECTS%\ham_rt950pro"
 
 set "RT950PRO_CHIRP_DIR=%MAKER_DIR_PROJECTS_HAM_RT950PRO%\rt950pro_chirp"
-set "RT950PRO_CHIRP_DEV_BRANCH=dev"
 
 rem RT950PRO_CHIRP repository
 :: https://github.com/hankst69/Chirp_Radtel-RT-950-Pro.git
@@ -30,6 +29,11 @@ echo.
 call "%MAKER_ENV_CORE%\git_merge_remote_repo" "https://github.com/NathanBarguss/Chirp_Radtel-RT-950-Pro.git" main
 
 echo.
-call git switch -c %RT950PRO_CHIRP_DEV_BRANCH% 2>nul
-call git switch %RT950PRO_CHIRP_DEV_BRANCH%
-call git pull
+:: Checkout the Development Branch (create from main if not exist yet)
+set "RT950PRO_CHIRP_DEV_BRANCH=dev"
+git switch -c main 2>nul
+git switch main
+git switch -c %RT950PRO_CHIRP_DEV_BRANCH% 2>nul
+git switch %RT950PRO_CHIRP_DEV_BRANCH% 2>nul
+::git branch --set-upstream-to=origin/%RT950PRO_CHIRP_DEV_BRANCH% %RT950PRO_CHIRP_DEV_BRANCH%
+git pull 2>nul

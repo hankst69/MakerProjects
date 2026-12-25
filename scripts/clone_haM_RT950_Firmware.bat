@@ -44,16 +44,22 @@ call "%MAKER_ENV_CORE%\clone_in_folder" "%RT950PRO_DIR_FERRITE-CONSOLE%"    "htt
 call "%MAKER_ENV_CORE%\clone_in_folder" "%RT950PRO_DIR_HIRAM-FIRMWARE%"     "https://github.com/RAD950-Mode/hiram.git" %MAKER_MSG_SILENT%
 
 
-cd /d "%RT950PRO_DIR%"
-:: Sync this Forks dev branch with other forkks main branch
-::echo.
-::call "%MAKER_ENV_CORE%\git_checkout_remote_repo" "https://github.com/RevEngOps/Chirp_Radtel-RT-950-Pro.git"    fixes            dev_RevEngOps     upstream_RevEngOps
+cd /d "%RT950PRO_DIR_HIRAM-FIRMWARE%"
+:: Sync Hiram with Ferrite (checkout Ferrite main as upstream)
+echo.
+call "%MAKER_ENV_CORE%\git_checkout_remote_repo" "https://github.com/FerriteFW/ferrite.git"  main  ferrite_main  upstream_ferrite
 
 :: Sync this Forks main branch with Fork-Origin main branch
 ::echo.
 ::call "%MAKER_ENV_CORE%\git_merge_remote_repo" "https://github.com/NathanBarguss/Chirp_Radtel-RT-950-Pro.git" main
 
 echo.
-::call git switch -c %RT950PRO_CHIRP_DEV_BRANCH% 2>nul
-::call git switch %RT950PRO_CHIRP_DEV_BRANCH%
-::call git pull
+:: Checkout the Development Branch (create from main if not exist yet)
+set RT950PRO_HIRAM_DEV_BRANCH=dev
+git switch -c main 2>nul
+git switch main
+git switch -c %RT950PRO_HIRAM_DEV_BRANCH% 2>nul
+git switch %RT950PRO_HIRAM_DEV_BRANCH% 2>nul
+::git branch --set-upstream-to=origin/%RT950PRO_HIRAM_DEV_BRANCH% %RT950PRO_HIRAM_DEV_BRANCH%
+git pull 2>nul
+::cd /d "%RT950PRO_DIR%"
