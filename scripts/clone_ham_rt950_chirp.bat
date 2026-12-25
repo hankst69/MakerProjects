@@ -1,7 +1,9 @@
 @echo off
 call "%~dp0\maker_env.bat" %*
 
-set "RT950PRO_CHIRP_DIR=%MAKER_DIR_PROJECTS%\rt950pro_chirp"
+set "MAKER_DIR_PROJECTS_HAM_RT950PRO=%MAKER_DIR_PROJECTS%\ham_rt950pro"
+
+set "RT950PRO_CHIRP_DIR=%MAKER_DIR_PROJECTS_HAM_RT950PRO%\rt950pro_chirp"
 set "RT950PRO_CHIRP_DEV_BRANCH=dev"
 
 rem RT950PRO_CHIRP repository
