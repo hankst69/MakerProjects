@@ -1,13 +1,13 @@
 @echo off
 call "%~dp0\maker_env" %*
+
 call "%MAKER_ENV_CORE%\set_version_env" "WFVIEW" "%MAKER_VERSION%"
 
-set "WFVIEW_BASE_DIR=wfview"
-set "WFVIEW_DIR=%MAKER_DIR_PROJECTS%\%WFVIEW_BASE_DIR%"
-rem pushd "%MAKER_ENV_ROOT%\.."
-rem set "WFVIEW_DIR=%cd%\%WFVIEW_BASE_DIR%"
-rem popd
-set "WFVIEW_SRC_DIR=%WFVIEW_DIR%\%WFVIEW_BASE_DIR%_source%WFVIEW_VERSION%"
+set "MAKER_DIR_PROJECTS_HAM_WFVIEW=%MAKER_DIR_PROJECTS%\ham_wfview"
+
+set "WFVIEW_DIR=%MAKER_DIR_PROJECTS_HAM_WFVIEW%"
+
+set "WFVIEW_SRC_DIR=%WFVIEW_DIR%\wfview_source%WFVIEW_VERSION%"
 
 if /i "%MAKER_UNKNOWN_SWITCH_1%" equ "--do_not_clone" goto :EOF
 

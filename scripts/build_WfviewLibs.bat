@@ -39,7 +39,7 @@ echo.###########################################################################
 echo.
 
 rem *** clone WFVIEW-Libs sources ***
-call "%MAKER_DIR_SCRIPTS%\clone_wfviewLibs.bat" %_WVL_VERSION% %MAKER_MSG_VERBOSE% --silent
+call "%MAKER_DIR_SCRIPTS%\clone_ham_wfviewLibs.bat" %_WVL_VERSION% %MAKER_MSG_VERBOSE% --silent
 rem defines: WFVIEW_VERSION
 rem defines: WFVIEW_DIR
 rem defines: WFVIEW_BASE_DIR
