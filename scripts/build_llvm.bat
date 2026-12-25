@@ -79,7 +79,7 @@ echo rebuilding %_LLVM_BUILD_INFO% from sources %_LLVM_TEE_LOG%
 echo see https://llvm.org/docs/GettingStarted.html#getting-the-source-code-and-building-llvm %_LLVM_TEE_LOG%
 echo.
 echo.>>"%_LLVM_LOGFILE%"
-echo *** THIS REQUIRES VisualStudio 2019 or 2022 or Mingw-w64 %_LLVM_TEE_LOG%
+echo *** THIS REQUIRES VisualStudio 2019 or newer or Mingw-w64 %_LLVM_TEE_LOG%
 echo *** THIS REQUIRES Cmake 3.16 or newer %_LLVM_TEE_LOG%
 echo.
 echo.>>"%_LLVM_LOGFILE%"
@@ -123,15 +123,32 @@ if /I "%_LLVM_BUILD_SYSTEM%" equ "msvs" set "_LLVM_CONFIG_GENERATOR=Visual Studi
 if /I "%_LLVM_BUILD_SYSTEM%" equ "msvs" set "_LLVM_CONFIG_OPTIONS=-A %_LLVM_BUILD_ARCH% -Thost=x64"
 echo using generator "%_LLVM_CONFIG_GENERATOR%" %_LLVM_TEE_LOG%
 rem
+rem https://llvm.org/docs/CMake.html#frequently-used-llvm-related-variables
+rem
+set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DCMAKE_BUILD_TYPE="%_LLVM_BUILD_TYPE%"
+rem
+set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_INCLUDE_TESTS=OFF -DCLANG_INCLUDE_TESTS=OFF
+rem
 rem if "%_LLVM_BUILD_MODE%" equ "shared" set "_LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DBUILD_SHARED_LIBS=ON"
 rem if "%_LLVM_BUILD_MODE%" equ "static" set "_LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DBUILD_SHARED_LIBS=OFF"
-set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DCMAKE_BUILD_TYPE="%_LLVM_BUILD_TYPE%" -DLLVM_INCLUDE_TESTS=OFF -DCLANG_INCLUDE_TESTS=OFF
+rem
+set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_INCLUDE_TESTS=OFF -DCLANG_INCLUDE_TESTS=OFF
+rem
+set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_ENABLE_RTTI="on"
+rem
+rem set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_ENABLE_PROJECTS="all"
+rem set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_ENABLE_PROJECTS="clang;clang-tools-extra;lld;lldb;flang"
+rem set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_ENABLE_PROJECTS="clang;flang;lld;lldb;libc"
+rem set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_ENABLE_PROJECTS="bolt;clang;clang-tools-extra;flang;lld;lldb;mlir;polly;libc"
+rem set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_ENABLE_PROJECTS="clang;lld;lldb"
+set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_ENABLE_PROJECTS="clang;lld;lldb;clang-tools-extra"
 rem
 echo cmake -S "%LLVM_SOURCES_DIR%\llvm" -B "%_LLVM_BUILD_DIR%" --install-prefix "%_LLVM_BIN_DIR%" -G "%_LLVM_CONFIG_GENERATOR%" %_LLVM_CONFIG_OPTIONS% --log-level=VERBOSE %_LLVM_TEE_LOG%
 call cmake -S "%LLVM_SOURCES_DIR%\llvm" -B "%_LLVM_BUILD_DIR%" --install-prefix "%_LLVM_BIN_DIR%" -G "%_LLVM_CONFIG_GENERATOR%" %_LLVM_CONFIG_OPTIONS% --log-level=VERBOSE >>"%_LLVM_LOGFILE%" 2>&1
 :_configure_done
 echo CONFIGURE %_LLVM_BUILD_INFO% done %_LLVM_TEE_LOG%
 echo.&echo.>>"%_LLVM_LOGFILE%"
+
 
 :_build
 echo BUILD %_LLVM_BUILD_INFO% %_LLVM_TEE_LOG%
@@ -141,6 +158,7 @@ call cmake --build . --config %_LLVM_BUILD_TYPE% --parallel %MAKER_NUM_PARALLEL%
 :_build_done
 echo BUILD %_LLVM_BUILD_INFO% done %_LLVM_TEE_LOG%
 echo.&echo.>>"%_LLVM_LOGFILE%"
+
 
 :_install
 echo INSTALL %_LLVM_BUILD_INFO% %_LLVM_TEE_LOG%
@@ -158,61 +176,6 @@ if exist "%_LLVM_TEST_EXE1%" (
   echo.&echo.>>"%_LLVM_LOGFILE%"
 )
 
-:_configure2
-echo CONFIGURE-2 %_LLVM_BUILD_INFO% %_LLVM_TEE_LOG%
-rem
-set "_LLVM_CONFIG_GENERATOR=Ninja"
-set "_LLVM_CONFIG_OPTIONS="
-if /I "%_LLVM_BUILD_SYSTEM%" equ "msvs" set "_LLVM_CONFIG_GENERATOR=Visual Studio %MSVS_VERSION_MAJOR% %MSVS_YEAR%"
-if /I "%_LLVM_BUILD_SYSTEM%" equ "msvs" set "_LLVM_CONFIG_OPTIONS=-A %_LLVM_BUILD_ARCH% -Thost=x64"
-echo using generator "%_LLVM_CONFIG_GENERATOR%" %_LLVM_TEE_LOG%
-rem
-rem https://llvm.org/docs/CMake.html#frequently-used-llvm-related-variables
-rem
-set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_ENABLE_RTTI="on"
-rem
-rem set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_ENABLE_PROJECTS="all"
-rem set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_ENABLE_PROJECTS="clang;clang-tools-extra;lld;lldb;flang"
-rem set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_ENABLE_PROJECTS="clang;flang;lld;lldb;libc"
-rem set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_ENABLE_PROJECTS="bolt;clang;clang-tools-extra;flang;lld;lldb;mlir;polly;libc"
-set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_ENABLE_PROJECTS="clang;lld;lldb;clang-tools-extra"
-rem set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DLLVM_ENABLE_PROJECTS="clang;lld;lldb"
-rem
-rem if "%_LLVM_BUILD_MODE%" equ "shared" set "_LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DBUILD_SHARED_LIBS=ON"
-rem if "%_LLVM_BUILD_MODE%" equ "static" set "_LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DBUILD_SHARED_LIBS=OFF"
-set _LLVM_CONFIG_OPTIONS=%_LLVM_CONFIG_OPTIONS% -DCMAKE_BUILD_TYPE="%_LLVM_BUILD_TYPE%"
-rem
-echo cmake -S "%LLVM_SOURCES_DIR%\llvm" -B "%_LLVM_BUILD_DIR%" --install-prefix "%_LLVM_BIN_DIR%" -G "%_LLVM_CONFIG_GENERATOR%" %_LLVM_CONFIG_OPTIONS% --log-level=VERBOSE %_LLVM_TEE_LOG%
-call cmake -S "%LLVM_SOURCES_DIR%\llvm" -B "%_LLVM_BUILD_DIR%" --install-prefix "%_LLVM_BIN_DIR%" -G "%_LLVM_CONFIG_GENERATOR%" %_LLVM_CONFIG_OPTIONS% --log-level=VERBOSE >>"%_LLVM_LOGFILE%" 2>&1
-:_configure2_done
-echo CONFIGURE-2 %_LLVM_BUILD_INFO% done %_LLVM_TEE_LOG%
-echo.&echo.>>"%_LLVM_LOGFILE%"
-
-:_build2
-echo BUILD-2 %_LLVM_BUILD_INFO% %_LLVM_TEE_LOG%
-cd /d "%_LLVM_BUILD_DIR%"
-echo cmake --build . --config %_LLVM_BUILD_TYPE% --parallel %MAKER_NUM_PARALLEL% %_LLVM_TEE_LOG%
-call cmake --build . --config %_LLVM_BUILD_TYPE% --parallel %MAKER_NUM_PARALLEL% >>"%_LLVM_LOGFILE%" 2>&1
-:_build2_done
-echo BUILD-2 %_LLVM_BUILD_INFO% done %_LLVM_TEE_LOG%
-echo.&echo.>>"%_LLVM_LOGFILE%"
-
-:_install2
-echo INSTALL-2 %_LLVM_BUILD_INFO% %_LLVM_TEE_LOG%
-cd /d "%_LLVM_BUILD_DIR%"
-echo cmake --install . %_LLVM_TEE_LOG%
-call cmake --install . >>"%_LLVM_LOGFILE%" 2>&1
-:_install2_done
-dir /s /b "%_LLVM_BIN_DIR%" >>"%_LLVM_LOGFILE%"
-dir "%_LLVM_BIN_DIR%\bin" >>"%_LLVM_LOGFILE%"
-if exist "%_LLVM_TEST_EXE2%" (
-  echo INSTALL-2 %_LLVM_BUILD_INFO% DONE %_LLVM_TEE_LOG%
-  echo.&echo.>>"%_LLVM_LOGFILE%"
-) else (
-  echo error: INSTALL-2 %_LLVM_BUILD_INFO% FAILED %_LLVM_TEE_LOG%
-  echo.&echo.>>"%_LLVM_LOGFILE%"
-  goto :_validate
-)
 
 :_validate
 call "%MAKER_ENV_CORE%\stop_watch.bat" "%_LLVM_BUILD_DATETIME_START%"
